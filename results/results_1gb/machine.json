@@ -1,0 +1,7 @@
+{
+ "cores": 8,
+ "ram_gb": 51.0,
+ "disk_free_gb": 225.7,
+ "cpu": "AMD EPYC 7B12",
+ "python": "3.13.18"
+}

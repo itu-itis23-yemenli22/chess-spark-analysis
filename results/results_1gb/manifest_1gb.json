@@ -1,0 +1,91 @@
+{
+ "source": "lichess_db_standard_rated_2017-04.pgn.zst",
+ "decompressed_bytes": 1073744817,
+ "games": 505671,
+ "n_shards": 16,
+ "shard_mb": 64.0,
+ "truncated_at_limit": true,
+ "seconds": 9.33,
+ "shards": [
+  {
+   "file": "part-00000.pgn",
+   "bytes": 67109500,
+   "games": 31528
+  },
+  {
+   "file": "part-00001.pgn",
+   "bytes": 67109524,
+   "games": 31996
+  },
+  {
+   "file": "part-00002.pgn",
+   "bytes": 67108916,
+   "games": 31838
+  },
+  {
+   "file": "part-00003.pgn",
+   "bytes": 67109600,
+   "games": 31529
+  },
+  {
+   "file": "part-00004.pgn",
+   "bytes": 67109376,
+   "games": 31756
+  },
+  {
+   "file": "part-00005.pgn",
+   "bytes": 67110295,
+   "games": 31646
+  },
+  {
+   "file": "part-00006.pgn",
+   "bytes": 67110136,
+   "games": 31684
+  },
+  {
+   "file": "part-00007.pgn",
+   "bytes": 67111271,
+   "games": 31487
+  },
+  {
+   "file": "part-00008.pgn",
+   "bytes": 67111539,
+   "games": 31429
+  },
+  {
+   "file": "part-00009.pgn",
+   "bytes": 67109880,
+   "games": 31316
+  },
+  {
+   "file": "part-00010.pgn",
+   "bytes": 67109408,
+   "games": 31199
+  },
+  {
+   "file": "part-00011.pgn",
+   "bytes": 67110597,
+   "games": 31392
+  },
+  {
+   "file": "part-00012.pgn",
+   "bytes": 67109333,
+   "games": 31738
+  },
+  {
+   "file": "part-00013.pgn",
+   "bytes": 67110419,
+   "games": 32017
+  },
+  {
+   "file": "part-00014.pgn",
+   "bytes": 67110079,
+   "games": 31633
+  },
+  {
+   "file": "part-00015.pgn",
+   "bytes": 67094944,
+   "games": 31483
+  }
+ ]
+}

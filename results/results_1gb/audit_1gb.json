@@ -1,0 +1,38 @@
+{
+ "raw_games": 505671,
+ "parsed_games": 505671,
+ "missing_elo": 0,
+ "unknown_result": 111,
+ "missing_eco": 1545,
+ "zero_moves": 2944,
+ "has_clock": 502510,
+ "has_eval": 48013,
+ "has_clock_and_eval": 47796,
+ "plies_total": 33521389,
+ "eligible_moves": 2655306,
+ "error_moves": 254440,
+ "pct_has_clock": 99.37,
+ "pct_has_eval": 9.49,
+ "pct_clock_and_eval": 9.45,
+ "pct_error_among_eligible_moves": 9.58,
+ "tc_class_counts": {
+  "blitz": 229152,
+  "bullet": 123365,
+  "rapid": 115764,
+  "ultrabullet": 25253,
+  "classical": 10488,
+  "correspondence": 1649
+ },
+ "rating_band_counts": {
+  "1000-1199": 23896,
+  "1200-1399": 68856,
+  "1400-1599": 127468,
+  "1600-1799": 144935,
+  "1800-1999": 94677,
+  "2000-2199": 33492,
+  "2200-2399": 8293,
+  "2400-2599": 1210,
+  "2600-2799": 23,
+  "800-999": 2821
+ }
+}

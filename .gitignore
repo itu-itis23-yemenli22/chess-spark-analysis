@@ -1,0 +1,14 @@
+# data (download with scripts/download_data.sh or the Colab notebook)
+data/
+*.pgn
+*.pgn.zst
+*.parquet
+spark-warehouse/
+# per-run raw outputs (summaries are kept)
+results/**/tmp/
+# Python / editors
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.vscode/
+.DS_Store

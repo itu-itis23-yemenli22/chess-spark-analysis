@@ -1,0 +1,5 @@
+pyspark==3.5.3
+chess>=1.10
+zstandard>=0.22
+pyarrow>=14
+psutil>=5.9
