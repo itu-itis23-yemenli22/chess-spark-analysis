@@ -11,7 +11,8 @@
 #   bash scripts/dataproc_experiments.sh run 8 n2-standard-2 5gb   # same 16 worker cores as 4 x n2-standard-4
 #   bash scripts/dataproc_experiments.sh fetch       # results -> results/cluster/
 #
-# Free-trial accounts allow 8 vCPUs at once, e.g.:
+# Project quota: 24 vCPUs across all regions (checked), e.g. 4 x n2-standard-4
+# workers + n2-standard-4 master = 20 vCPUs. Quick, cheap test run:
 #   MASTER_TYPE=n2-standard-2 REPS=1 bash scripts/dataproc_experiments.sh run 2 n2-standard-2 1gb
 #
 # Each "run" creates a cluster, submits the SAME spark_pipeline.py used
@@ -19,7 +20,7 @@
 set -euo pipefail
 : "${PROJECT:?set PROJECT}" "${REGION:=europe-west1}" "${BUCKET:?set BUCKET}"
 MONTH="${MONTH:-2017-04}"
-MASTER_TYPE="${MASTER_TYPE:-n2-standard-4}"   # n2-standard-2 on a free trial (8 vCPU cap)
+MASTER_TYPE="${MASTER_TYPE:-n2-standard-4}"   # n2-standard-2 for small test clusters
 DISK_GB="${DISK_GB:-50}"                      # boot disk per node (default is large -> disk quota)
 REPS="${REPS:-3}"
 cmd="${1:?upload|run|fetch}"
