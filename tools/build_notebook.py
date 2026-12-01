@@ -4,7 +4,7 @@ import nbformat as nbf
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = ["pgn_parse.py", "shard.py", "baselines.py", "run_baseline.py", "spark_pipeline.py",
-       "bench.py", "summarize.py", "audit.py", "analysis.py"]
+       "bench.py", "summarize.py", "audit.py", "analysis.py", "sensitivity.py"]
 
 nb = nbf.v4.new_notebook()
 C = nb.cells
@@ -75,7 +75,8 @@ C.insert(len(C) - len(SRC), nbf.v4.new_code_cell("!mkdir -p src data/raw results
 code("""# ---- 3. download + verify (reuses the copy in Drive if present) ----
 drive_zst = f"{DRIVE_DIR}/raw/{FILE}"
 if os.path.exists(drive_zst):
-    print("copying archive from Drive"); !cp "{drive_zst}" data/raw/
+    print("copying archive from Drive")
+    !cp "{drive_zst}" data/raw/
 else:
     !wget -q --show-progress -c https://database.lichess.org/standard/{FILE} -P data/raw
 !wget -q -O data/raw/sha256sums.txt https://database.lichess.org/standard/sha256sums.txt
@@ -110,7 +111,22 @@ code("""# ---- 8. pilot analysis + figures ----
 from IPython.display import Image, display
 display(Image("results/fig_scaling.png")); display(Image("results/fig_time_pressure.png"))""")
 
-code("""# ---- 9. save results to Drive and download a zip ----
+md("""### Pilot checks (proposal, Progress Plan step 3) + storage sizes
+If you ran cells 6–8 in this session, the Parquet already exists and the first
+cell below skips the Spark run. In a new session you can skip cells 5–8 and
+run from here: Spark only writes the Parquet once (~2–3 min).""")
+
+code("""# ---- 10. make sure the Parquet exists (one Spark run, no benchmark) ----
+PQ = f"data/parquet/{LABEL}_k{KS[-1]}"
+if not os.path.exists(f"{PQ}/moves"):
+    !python src/spark_pipeline.py --master local[{KS[-1]}] --input {SHARDS} --out {PQ} --skip-raw --label pilot_checks 2>&1 | grep -F "[spark]"
+else:
+    print("Parquet found:", PQ)""")
+
+code("""# ---- 11. threshold / clock-bucket sensitivity, increment check, storage sizes ----
+!python src/sensitivity.py {PQ} {SHARDS} data/raw/{FILE} results/""")
+
+code("""# ---- 12. save results to Drive and download a zip ----
 !du -sh data/parquet/{LABEL}_k{KS[-1]}
 !mkdir -p "{DRIVE_DIR}/results_{LABEL}" && cp -r results/* "{DRIVE_DIR}/results_{LABEL}/"
 !rm -rf results/tmp && cd /content/work && zip -qr results_{LABEL}.zip results

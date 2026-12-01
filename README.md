@@ -63,7 +63,9 @@ raw PGN vs Parquet and with vs without `cache()`.
 
 `results/results_1gb/`: 1 GB pilot (505,671 games) on Colab Pro, 8 vCPU AMD EPYC 7B12, 51 GB RAM:
 machine info, shard manifest, data audit, raw benchmark log (`bench.jsonl`),
-summary tables (`summary_1gb.md`), pilot analysis CSVs and figures.
+summary tables (`summary_1gb.md`), pilot analysis CSVs and figures, and the pilot checks
+(`pilot_checks.json`, `sensitivity_*.csv`: 150/200/300 cp thresholds, finer clock buckets,
+increment validation, Parquet storage size).
 `results/synthetic_test/`: pipeline test on synthetic data (not real results).
 
 ## 5. Testing without the real data
