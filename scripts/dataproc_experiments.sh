@@ -9,15 +9,19 @@
 #   bash scripts/dataproc_experiments.sh run 4 n2-standard-4 5gb
 #   bash scripts/dataproc_experiments.sh run 4 n2-highmem-4  5gb
 #   bash scripts/dataproc_experiments.sh run 8 n2-standard-2 5gb   # same 16 worker cores as 4 x n2-standard-4
-# Boot disks are set to 100 GB: the Dataproc default (500 GB per node) can
-# exceed the free-trial persistent-disk quota on larger clusters.
 #   bash scripts/dataproc_experiments.sh fetch       # results -> results/cluster/
+#
+# Free-trial accounts allow 8 vCPUs at once, e.g.:
+#   MASTER_TYPE=n2-standard-2 REPS=1 bash scripts/dataproc_experiments.sh run 2 n2-standard-2 1gb
 #
 # Each "run" creates a cluster, submits the SAME spark_pipeline.py used
 # locally, then DELETES the cluster (so you do not pay for idle machines).
 set -euo pipefail
 : "${PROJECT:?set PROJECT}" "${REGION:=europe-west1}" "${BUCKET:?set BUCKET}"
 MONTH="${MONTH:-2017-04}"
+MASTER_TYPE="${MASTER_TYPE:-n2-standard-4}"   # n2-standard-2 on a free trial (8 vCPU cap)
+DISK_GB="${DISK_GB:-50}"                      # boot disk per node (default is large -> disk quota)
+REPS="${REPS:-3}"
 cmd="${1:?upload|run|fetch}"
 
 case "$cmd" in
@@ -31,21 +35,23 @@ run)
   NAME="chess-${WORKERS}w-$(echo "$MTYPE" | tr -c 'a-z0-9' '-' | sed 's/-$//')"
   # Dataproc needs >=2 primary workers; use --single-node for the 1-node point
   if [ "$WORKERS" -eq 1 ]; then NODES=(--single-node); else NODES=(--num-workers "$WORKERS"); fi
+  # always delete the cluster, even if a job fails or the script is interrupted
+  cleanup() { gcloud dataproc clusters delete "$NAME" --project "$PROJECT" --region "$REGION" --quiet || true; }
+  trap cleanup EXIT
   gcloud dataproc clusters create "$NAME" --project "$PROJECT" --region "$REGION" \
-    --image-version 2.2-debian12 --master-machine-type n2-standard-4 \
+    --image-version 2.2-debian12 --master-machine-type "$MASTER_TYPE" \
+    --master-boot-disk-size "${DISK_GB}GB" --worker-boot-disk-size "${DISK_GB}GB" \
     --worker-machine-type "$MTYPE" "${NODES[@]}" \
-    --master-boot-disk-size 100GB --worker-boot-disk-size 100GB \
     --properties "spark:spark.eventLog.enabled=true,spark:spark.executor.processTreeMetrics.enabled=true,dataproc:dataproc.monitoring.stackdriver.enable=false" \
     --max-idle 30m
-  for REP in 1 2 3; do
+  for REP in $(seq 1 "$REPS"); do
     gcloud dataproc jobs submit pyspark src/spark_pipeline.py --project "$PROJECT" \
       --region "$REGION" --cluster "$NAME" --py-files src/pgn_parse.py -- \
       --input "gs://$BUCKET/shards/${MONTH}_${SAMPLE}" \
       --out "gs://$BUCKET/parquet/${SAMPLE}_${NAME}" \
       --results "gs://$BUCKET/results/${SAMPLE}_${NAME}_r${REP}" \
       --label "${SAMPLE}_${NAME}_r${REP}"
-  done
-  gcloud dataproc clusters delete "$NAME" --project "$PROJECT" --region "$REGION" --quiet ;;
+  done ;;   # cluster deleted by the EXIT trap
 fetch)
   mkdir -p results/cluster
   gsutil -m cp -r "gs://$BUCKET/results/*" results/cluster/ ;;
